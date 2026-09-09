@@ -44,10 +44,18 @@ const Layouts = () => {
   const current = layouts[Math.min(slide, layouts.length - 1)];
 
   // Keep the selected chip visible as the user steps through configurations.
+  // Scroll the rail itself rather than calling scrollIntoView on the chip:
+  // scrollIntoView also scrolls every ancestor scroller, so on first paint —
+  // when the rail is far below the fold — it yanks the whole page down to
+  // this section.
   useEffect(() => {
     const el = railRef.current;
     const chip = el?.querySelector('[data-active="true"]');
-    if (chip) chip.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    if (!el || !chip) return;
+    const rail = el.getBoundingClientRect();
+    const box = chip.getBoundingClientRect();
+    const delta = box.left + box.width / 2 - (rail.left + rail.width / 2);
+    if (Math.abs(delta) > 1) el.scrollBy({ left: delta, behavior: "smooth" });
   }, [slide, activeKey]);
 
   if (!loading && tabs.length === 0) return null;
