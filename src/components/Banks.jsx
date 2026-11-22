@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Landmark, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
+import { Landmark, ChevronDown, ChevronUp } from "lucide-react";
 import useApi from "../hooks/useApi";
 import SectionHeading from "./ui/SectionHeading";
 import Reveal from "./ui/Reveal";
@@ -37,11 +37,8 @@ const Banks = () => {
               /* Desktop fits the full wall comfortably — only mobile collapses. */
               className={!showAll && i >= MOBILE_VISIBLE ? "hidden sm:block" : undefined}
             >
-              <a
-                href={bank.bank_slug}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tilt-sm group flex h-full w-[104px] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white px-2 py-3 shadow-lift transition-colors hover:border-gold/50 sm:w-44 sm:gap-3 sm:rounded-2xl sm:px-5 sm:py-6"
+              <div
+                className="flex h-full w-[104px] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white px-2 py-3 shadow-lift sm:w-44 sm:gap-3 sm:rounded-2xl sm:px-5 sm:py-6"
                 title={bank.bank_name}
               >
                 {bank.property_bank_photo ? (
@@ -50,16 +47,15 @@ const Banks = () => {
                     alt={bank.bank_name}
                     loading="lazy"
                     decoding="async"
-                    className="h-7 w-auto max-w-full object-contain grayscale transition duration-500 group-hover:grayscale-0 sm:h-10"
+                    className="h-7 w-auto max-w-full object-contain sm:h-10"
                   />
                 ) : (
                   <Landmark size={20} className="text-gold-deep sm:size-[26px]" />
                 )}
-                <span className="flex items-center gap-1 text-center text-[10px] font-semibold leading-tight text-stone group-hover:text-ink sm:text-xs">
+                <span className="text-center text-[10px] font-semibold leading-tight text-stone sm:text-xs">
                   {bank.bank_name}
-                  <ExternalLink size={10} className="hidden opacity-0 transition group-hover:opacity-60 sm:inline" />
                 </span>
-              </a>
+              </div>
             </Reveal>
           ))}
         </div>
