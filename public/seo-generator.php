@@ -39,6 +39,25 @@ if (!$seoData || !isset($seoData['data'])) {
     exit;
 }
 
+// The admin's "Google Analytics" setting is stored in the footer API
+// (g_setting.google_analytic_tracking_id / google_analytic_status), not in
+// seo-detail's gtag_id. Use it when gtag_id is empty and status is "Show".
+if (empty($seoData['data']['gtag_id'])) {
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, "https://www.buyindiahomes.in/api/footer?website=" . urlencode($domain));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    $footerResponse = curl_exec($ch);
+    curl_close($ch);
+
+    $gSetting = $footerResponse ? (json_decode($footerResponse, true)['g_setting'] ?? []) : [];
+    $gaId = trim($gSetting['google_analytic_tracking_id'] ?? '');
+    if (($gSetting['google_analytic_status'] ?? '') === 'Show' && preg_match('/^G-[A-Z0-9]+$/i', $gaId)) {
+        $seoData['data']['gtag_id'] = $gaId;
+    }
+}
+
 // Prepare data to be saved in `seodata.json`
 $mappedData = [
     "data" => [
