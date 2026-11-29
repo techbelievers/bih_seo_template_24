@@ -80,6 +80,9 @@ try {
   await context.addInitScript(() => {
     window.__PRERENDER__ = true;
   });
+  // Don't run Google tags in the build browser: it sends a fake localhost
+  // page_view to GA and bakes gtag's injected <script>s into the snapshot.
+  await context.route(/googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net/, (r) => r.abort());
   const page = await context.newPage();
 
   const failed = [];

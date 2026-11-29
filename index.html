@@ -64,14 +64,14 @@
   <!-- WhatsApp Conversion -->
   <% if (whatsapp_gtag_id) { %>
     <script>
-      gtag('event', 'conversion', {'send_to': '<%= whatsapp_gtag_id %>'});
+      if (typeof gtag === 'function') gtag('event', 'conversion', {'send_to': '<%= whatsapp_gtag_id %>'});
     </script>
   <% } %>
 
   <!-- Phone Conversion Tracking -->
   <% if (phone_conversation_id && phone_conversation_number) { %>
     <script>
-      gtag('config', '<%= phone_conversation_id %>', {
+      if (typeof gtag === 'function') gtag('config', '<%= phone_conversation_id %>', {
         'phone_conversion_number': '<%= phone_conversation_number %>'
       });
     </script>

@@ -50,7 +50,31 @@ function loadSeoData() {
 
 const seoData = loadSeoData();
 
-export default defineConfig({
+// The admin's "Google Analytics" setting lives in the footer API
+// (g_setting.google_analytic_tracking_id + google_analytic_status), not in
+// seo-detail's gtag_id. Use it when gtag_id is empty and status is "Show".
+async function resolveGtagId() {
+  if (seoData.data.gtag_id) return seoData.data.gtag_id;
+  const site = process.env.VITE_SLUG_URL;
+  if (!site) return null;
+  const api = process.env.VITE_API_URL || 'https://www.buyindiahomes.in/api';
+  try {
+    const res = await fetch(`${api}/footer?website=${encodeURIComponent(site)}`, {
+      signal: AbortSignal.timeout(15000),
+    });
+    const g = (await res.json())?.g_setting || {};
+    const id = String(g.google_analytic_tracking_id || '').trim();
+    if (g.google_analytic_status === 'Show' && /^G-[A-Z0-9]+$/i.test(id)) {
+      console.log(`[vite] GA ID from footer settings: ${id}`);
+      return id;
+    }
+  } catch (e) {
+    console.warn('[vite] Could not read GA ID from footer API:', e.message);
+  }
+  return null;
+}
+
+export default defineConfig(async () => ({
   
   plugins: [
     react(),
@@ -73,7 +97,7 @@ export default defineConfig({
           domain: seoData.data.domain || '',
           h1_text :  seoData.data.title || 'Default Title',
           h2_text :  seoData.data.meta_description || 'Default Title',
-          gtag_id :  seoData.data.gtag_id || null,
+          gtag_id :  await resolveGtagId(),
           whatsapp_gtag_id :  seoData.data.whatsapp_gtag_id || null,
           phone_conversation_number :  seoData.data.phone_conversation_number || null,
           phone_conversation_id :  seoData.data.phone_conversation_id || null,
@@ -97,4 +121,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
