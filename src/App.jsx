@@ -8,6 +8,7 @@ import FloatingCTA from "./components/FloatingCTA";
 
 // Build-time SEO data (also injected into index.html by vite-plugin-html)
 import seoData from "../public/seodata.json";
+import BlogNav from "./components/BlogNav";
 
 // Secondary routes are code-split — they never weigh down the home page
 const BlogPost = lazy(() => import("./pages/BlogPost"));
@@ -88,7 +89,7 @@ function App() {
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/blogs/:id" element={<BlogPost />} />
+              <Route path="/blogs/:id" element={<><BlogNav /><BlogPost /></>} />
               <Route path="/thank-you" element={<ThankYou />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             </Routes>

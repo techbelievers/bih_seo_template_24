@@ -45,7 +45,7 @@ const Blogs = () => {
             {featured && (
               <Reveal>
                 <Link
-                  to={`/blogs/${featured.post_slug}`}
+                  to={`/blogs/${featured.post_slug}/`}
                   className="group mb-10 grid overflow-hidden rounded-3xl border border-line bg-white shadow-lift transition-all duration-500 hover:-translate-y-1 hover:shadow-float md:grid-cols-2"
                 >
                   {/* No fixed aspect here: with a stretched grid row, aspect-ratio
@@ -89,7 +89,7 @@ const Blogs = () => {
               {rest.slice(0, shown).map((blog, i) => (
                 <Reveal key={blog.id} delay={(i % 3) * 90}>
                   <Link
-                    to={`/blogs/${blog.post_slug}`}
+                    to={`/blogs/${blog.post_slug}/`}
                     className="tilt-sm group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-lift"
                   >
                     <Img

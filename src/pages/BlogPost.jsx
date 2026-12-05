@@ -5,6 +5,8 @@ import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { fetchApi } from "../lib/api";
 import { useEnquiry } from "../hooks/useEnquiry";
 import Img from "../components/ui/Img";
+import { useBlogSeo } from "../lib/blogSeo";
+import config from "../../config";
 
 const readMins = (html = "") =>
   Math.max(1, Math.ceil(html.replace(/<[^>]*>/g, "").split(/\s+/).length / 200));
@@ -13,6 +15,7 @@ const BlogPost = () => {
   const { id } = useParams();
   const openEnquiry = useEnquiry();
   const [blog, setBlog] = useState(null);
+  useBlogSeo(blog, id, config.SLUG_URL);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 

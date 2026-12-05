@@ -3,6 +3,7 @@ import { Menu, X, Phone, MapPin } from "lucide-react";
 import useApi from "../hooks/useApi";
 import { useEnquiry } from "../hooks/useEnquiry";
 import { cleanPhone } from "../lib/phone";
+import { onHomePage, installOffHomeSectionLinks, scrollToHashOnArrival } from "../lib/sectionNav";
 
 const BASE_NAV = [
   { id: "about", label: "Overview" },
@@ -16,6 +17,12 @@ const BASE_NAV = [
 ];
 
 const Navbar = () => {
+  // Section links that work from any page (blog posts -> "/#id"), and
+  // landing on the right section when arriving at "/#id".
+  useEffect(() => {
+    scrollToHashOnArrival();
+    return installOffHomeSectionLinks();
+  }, []);
   const { data: header, loading } = useApi("header");
   const { data: footer } = useApi("footer");
   const { data: blogsData } = useApi("blogs");
@@ -24,14 +31,14 @@ const Navbar = () => {
   // Drop the Blog link when the property has no articles.
   const hasBlogs = (blogsData?.blogs?.length || 0) > 0;
   const NAV_ITEMS = BASE_NAV.filter((n) => n.id !== "blogs" || hasBlogs);
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(() => !onHomePage()) /* solid bar off the hero-less blog pages */;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
 
   const phone = cleanPhone(footer?.g_setting?.footer_phone || footer?.g_setting?.top_phone);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(!onHomePage() || window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
